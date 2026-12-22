@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Catalogue data comes only from `src/lib/catalog/data.ts` (demonstration source); screens read it through its exported functions so a live feed can replace it. Why: one swap point for real retailer and supplier data.
+- Scoring, pricing, matching and cost rules live as pure functions in `src/lib/intel/` with tests in `src/test/`. Why: the rules are the product and must stay testable.
+- Per-user data (saved items, alerts, notifications, calculations, reports, profile) is read and written through `src/hooks/use-user-data.ts` with the Cloud client under row-level security. Why: one place for query keys and invalidation.
+- AI calls run only in `src/lib/ai.functions.ts` behind sign-in, through the Lovable AI Gateway. Why: usage bills the workspace.
+- Backend is Lovable Cloud with TanStack server functions, not FastAPI. Why: the platform does not run Python services.

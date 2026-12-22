@@ -25,6 +25,8 @@ export interface Retailer {
   name: string;
   region: Region;
   code: string;
+  marketCode: string;
+  currency: CurrencyCode;
 }
 
 export interface Product {
