@@ -90,3 +90,65 @@ export function validateCostField(key: keyof CostInputs, raw: string): string | 
   if (costFieldLimits[key].percent && n > 100) return "Cannot exceed 100%";
   return null;
 }
+
+// Order-level calculator: every amount is converted to whole cents before adding, so
+// totals never carry floating-point error. Duties, VAT and import fees are not calculated;
+// the user enters any such amount as a cost line of their own.
+export interface OrderCostLine {
+  label: string;
+  amount: number;
+}
+
+export interface OrderInputs {
+  unitPrice: number;
+  quantity: number;
+  shipping: number;
+  packaging: number;
+  additional: number;
+  otherCosts: OrderCostLine[];
+  /** Selling price per unit. */
+  sellingPrice: number;
+}
+
+export interface OrderResult {
+  productCost: number;
+  otherCostsTotal: number;
+  totalCost: number;
+  /** Null when the quantity is zero. */
+  costPerUnit: number | null;
+  revenue: number;
+  profit: number;
+  /** Profit as a share of revenue; null when there is no revenue. */
+  margin: number | null;
+}
+
+export const emptyOrderInputs: OrderInputs = {
+  unitPrice: 0,
+  quantity: 1,
+  shipping: 0,
+  packaging: 0,
+  additional: 0,
+  otherCosts: [],
+  sellingPrice: 0,
+};
+
+const toCents = (n: number): number => (Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0);
+
+export function calculateOrder(input: OrderInputs): OrderResult {
+  const quantity = Number.isFinite(input.quantity) ? Math.max(0, Math.floor(input.quantity)) : 0;
+  const productCents = toCents(input.unitPrice) * quantity;
+  const otherCents = input.otherCosts.reduce((sum, line) => sum + toCents(line.amount), 0);
+  const totalCents =
+    productCents + toCents(input.shipping) + toCents(input.packaging) + toCents(input.additional) + otherCents;
+  const revenueCents = toCents(input.sellingPrice) * quantity;
+  const profitCents = revenueCents - totalCents;
+  return {
+    productCost: productCents / 100,
+    otherCostsTotal: otherCents / 100,
+    totalCost: totalCents / 100,
+    costPerUnit: quantity > 0 ? Math.round(totalCents / quantity) / 100 : null,
+    revenue: revenueCents / 100,
+    profit: profitCents / 100,
+    margin: revenueCents > 0 ? profitCents / revenueCents : null,
+  };
+}
