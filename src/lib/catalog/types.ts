@@ -2,7 +2,7 @@
 // values carry a source reference and an ISO timestamp so a real backend can replace the
 // demonstration data source without changing the screens.
 
-export type CurrencyCode = "USD" | "EUR" | "GBP" | "AED" | "INR" | "JPY" | "BRL" | "AUD";
+export type CurrencyCode = "AED" | "USD" | "GBP" | "EUR" | "SAR" | "INR";
 export type Region = "North America" | "Europe" | "Middle East" | "Asia Pacific" | "Latin America";
 export type Category =
   "Audio" | "Computing" | "Phones" | "Wearables" | "Kitchen" | "Home" | "Outdoor";
@@ -144,4 +144,18 @@ export interface TrendPoint {
   /** ISO month, such as 2026-11. */
   month: string;
   value: number;
+}
+
+export type ProviderGroup = "UAE marketplaces" | "International marketplaces" | "Wholesale and dropshipping" | "Data services";
+export type ProviderStatus = "connected" | "not_connected";
+
+export interface Provider {
+  id: string;
+  name: string;
+  group: ProviderGroup;
+  status: ProviderStatus;
+  /** What the provider is used for once connected. */
+  capability: string;
+  /** What is needed before it can be connected. */
+  requirement: string;
 }

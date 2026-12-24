@@ -1,9 +1,8 @@
 # Roadmap
 
-- [ ] Design system, navigation shell, themes
-- [ ] Demonstration catalogue
-- [ ] Shopping pages (overview, discover, product, compare, tracker, best time, reviews, barcode, image search, alternatives)
-- [ ] Business pages (research, demand, competitors, suppliers, markets, radar, trends, calculator, pilot score)
-- [ ] Account pages (sign-in, wishlist, alerts, reports, notifications, profile, settings)
-- [ ] AI assistant, AI reports, image recognition
-- [ ] Tests and checks on phone, tablet and desktop
+- [ ] Shopping-first home, search, product details, comparison, wishlist with price targets
+- [ ] Photo search (AI vision), barcode search (Open Food Facts), AI shopping assistant
+- [ ] Business: Find My Winning Product, supplier trust, full cost calculator, marketplace connections status
+- [ ] Still open from the briefs: alerts and notifications pages, AI business reports, market demand / competitor / global market / trend pages, dropshipping workspace, shopping history
+- [ ] Live marketplace feeds: waits on the owner's API or affiliate access for each marketplace (all show "Not connected" until then)
+- [ ] Checks on phone, tablet and desktop
