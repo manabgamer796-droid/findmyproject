@@ -7,32 +7,37 @@ import { useCurrency } from "@/hooks/use-currency";
 import { COMPARE_KEY, COMPARE_MAX, useLocalList } from "@/hooks/use-local-list";
 import { useSavedItems, useToggleSaved, useUserId } from "@/hooks/use-user-data";
 import { bestListing, getRetailer, priceHistory } from "@/lib/catalog/data";
-import type { Product } from "@/lib/catalog/types";
+import type { Product, ProductListing } from "@/lib/catalog/types";
 import { availabilityLabel } from "@/lib/format";
 import { assessDeal } from "@/lib/intel/price";
 
-export function useWishlist() {
+/** Saved items of one kind (product, opportunity, supplier) for the signed-in user. */
+export function useSaved(kind: string, listName: string) {
   const uid = useUserId();
   const saved = useSavedItems();
   const toggle = useToggleSaved();
   const signIn = useSignIn();
-  const ids = new Set((saved.data ?? []).filter((s) => s.kind === "product").map((s) => s.item_id));
+  const ids = new Set((saved.data ?? []).filter((s) => s.kind === kind).map((s) => s.item_id));
   return {
     has: (id: string) => ids.has(id),
     toggle: (id: string) => {
       if (uid === null) {
-        toast("Sign in to save products to your wishlist", { action: { label: "Sign in", onClick: signIn } });
+        toast(`Sign in to save to ${listName}`, { action: { label: "Sign in", onClick: signIn } });
         return;
       }
       toggle.mutate(
-        { kind: "product", itemId: id },
+        { kind, itemId: id },
         {
-          onSuccess: (r) => toast.success(r.saved ? "Saved to your wishlist" : "Removed from your wishlist"),
+          onSuccess: (r) => toast.success(r.saved ? `Saved to ${listName}` : `Removed from ${listName}`),
           onError: () => toast.error("That could not be saved. Please try again."),
         },
       );
     },
   };
+}
+
+export function useWishlist() {
+  return useSaved("product", "your wishlist");
 }
 
 export function useCompare() {
@@ -49,18 +54,18 @@ export function useCompare() {
   };
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, listing }: { product: Product; listing?: ProductListing }) {
   const { money } = useCurrency();
   const wishlist = useWishlist();
   const compare = useCompare();
-  const best = bestListing(product.id);
+  const best = listing ?? bestListing(product.id);
   const retailer = best ? getRetailer(best.retailerId) : undefined;
   const deal = best ? assessDeal(priceHistory(product.id), best.price, best.listPrice) : null;
   const saved = wishlist.has(product.id);
   const comparing = compare.has(product.id);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-(--shadow-card) transition-shadow hover:shadow-lg">
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-(--shadow-card) transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transform-none">
       <Link to="/product/$id" params={{ id: product.id }} className="block aspect-square overflow-hidden bg-muted">
         <img src={product.image} alt={product.name} loading="lazy" width={480} height={480} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
       </Link>

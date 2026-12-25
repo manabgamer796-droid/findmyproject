@@ -306,3 +306,70 @@ const PROVIDERS: Provider[] = [
 export function listProviders(): Provider[] {
   return PROVIDERS;
 }
+
+export function listBrands(): string[] {
+  return [...new Set(PRODUCTS.map((p) => p.brandId))].sort();
+}
+
+export interface CatalogFilters {
+  text: string;
+  brand: string | null;
+  /** Budget limits in AED. */
+  min: number | null;
+  max: number | null;
+  category: string | null;
+  retailerId: string | null;
+  inStock: boolean;
+  freeDelivery: boolean;
+  minRating: number | null;
+}
+
+export const emptyFilters: CatalogFilters = { text: "", brand: null, min: null, max: null, category: null, retailerId: null, inStock: false, freeDelivery: false, minRating: null };
+
+export interface CatalogHit {
+  product: Product;
+  /** The offer the result shows: the chosen store's, or the best one. */
+  listing: ProductListing;
+  /** Share of the search words the product matches, 0 to 1. */
+  relevance: number;
+}
+
+export interface CatalogResults {
+  matches: CatalogHit[];
+  /** With a brand chosen: the same search from other brands. Otherwise: nearby products in the same categories. */
+  alternatives: CatalogHit[];
+  /** False when the chosen brand appears nowhere in the available catalogue. */
+  brandInCatalogue: boolean;
+}
+
+/** A chosen brand is never ignored: other brands only ever appear under alternatives. */
+export function searchCatalog(f: CatalogFilters): CatalogResults {
+  const words = f.text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+  const digits = f.text.replace(/\D/g, "");
+  const brand = f.brand?.trim().toLowerCase() || null;
+  const pool: (CatalogHit & { textOk: boolean; brandOk: boolean })[] = [];
+  for (const p of PRODUCTS) {
+    const listing = f.retailerId ? listingsFor(p.id).find((l) => l.retailerId === f.retailerId) : bestListing(p.id);
+    if (!listing) continue;
+    if (f.category && p.category !== f.category) continue;
+    if (f.min !== null && listing.price < f.min) continue;
+    if (f.max !== null && listing.price > f.max) continue;
+    if (f.inStock && listing.availability !== "in_stock" && listing.availability !== "low_stock") continue;
+    if (f.freeDelivery && listing.shipping !== 0) continue;
+    if (f.minRating !== null && (p.rating === null || p.rating < f.minRating)) continue;
+    const hay = `${p.name} ${p.brandId} ${p.modelNumber} ${p.category} ${p.description} ${p.features.join(" ")} ${Object.values(p.specs).join(" ")}`.toLowerCase();
+    const found = words.filter((w) => hay.includes(w)).length;
+    const relevance = digits.length >= 8 && p.gtin === digits ? 1 : words.length === 0 ? 1 : found / words.length;
+    pool.push({ product: p, listing, relevance, textOk: relevance >= 0.5, brandOk: brand === null || p.brandId.toLowerCase() === brand });
+  }
+  const strip = ({ product, listing, relevance }: CatalogHit): CatalogHit => ({ product, listing, relevance });
+  const byRelevance = (a: CatalogHit, b: CatalogHit) => b.relevance - a.relevance;
+  const matches = pool.filter((h) => h.textOk && h.brandOk).sort(byRelevance).map(strip);
+  let alternatives: CatalogHit[] = [];
+  if (brand !== null) alternatives = pool.filter((h) => h.textOk && !h.brandOk).sort(byRelevance).map(strip);
+  else if (words.length > 0 && matches.length > 0) {
+    const cats = new Set(matches.map((m) => m.product.category));
+    alternatives = pool.filter((h) => !h.textOk && cats.has(h.product.category)).slice(0, 5).map(strip);
+  }
+  return { matches, alternatives, brandInCatalogue: brand === null || PRODUCTS.some((p) => p.brandId.toLowerCase() === brand) };
+}

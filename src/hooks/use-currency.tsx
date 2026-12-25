@@ -16,6 +16,10 @@ interface CurrencyState {
   setCurrency: (c: CurrencyCode) => void;
   /** Formats an amount given in AED in the chosen currency; falls back to AED without a rate. */
   money: (aed: number) => string;
+  /** Units of the chosen currency per 1 AED; 1 when no rate is loaded and amounts stay in AED. */
+  rate: number;
+  /** The currency amounts are really shown in: the chosen one, or AED without a rate. */
+  shown: CurrencyCode;
   ratesUpdated: string | null;
   ratesFailed: boolean;
 }
@@ -55,6 +59,8 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
           // not saved
         }
       },
+      rate: rate ?? 1,
+      shown: rate ? currency : "AED",
       money: (aed) => (rate ? formatMoney(aed * rate, currency) : formatMoney(aed, "AED")),
       ratesUpdated: currency !== "AED" && rates.data ? rates.data.updated : null,
       ratesFailed: currency !== "AED" && rates.isError,

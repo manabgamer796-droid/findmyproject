@@ -152,3 +152,71 @@ export function calculateOrder(input: OrderInputs): OrderResult {
     margin: revenueCents > 0 ? profitCents / revenueCents : null,
   };
 }
+
+// Dropshipping profit calculator. Amounts are totals for the whole order except the unit
+// price and selling price; fee rates are percentages of revenue. Worked in whole cents.
+export type ProfitInputs = {
+  unitPrice: number;
+  quantity: number;
+  shipping: number;
+  packaging: number;
+  customs: number;
+  advertising: number;
+  other: number;
+  marketplaceFeePct: number;
+  paymentFeePct: number;
+  sellingPrice: number;
+};
+
+export interface ProfitResult {
+  /** Goods, shipping, packaging, customs and taxes: the cost of the stock in hand. */
+  landedCost: number;
+  landedCostPerUnit: number | null;
+  /** Landed cost plus advertising and other costs. */
+  totalInvestment: number;
+  unitCost: number | null;
+  revenue: number;
+  fees: number;
+  profit: number;
+  margin: number | null;
+  roi: number | null;
+  /** Units to sell before the investment is recovered; null when a sale earns nothing after fees. */
+  breakEvenUnits: number | null;
+}
+
+export const emptyProfitInputs: ProfitInputs = {
+  unitPrice: 0,
+  quantity: 1,
+  shipping: 0,
+  packaging: 0,
+  customs: 0,
+  advertising: 0,
+  other: 0,
+  marketplaceFeePct: 0,
+  paymentFeePct: 0,
+  sellingPrice: 0,
+};
+
+export function calculateProfit(input: ProfitInputs): ProfitResult {
+  const quantity = Number.isFinite(input.quantity) ? Math.max(0, Math.floor(input.quantity)) : 0;
+  const pct = (n: number): number => (Number.isFinite(n) && n > 0 ? Math.min(n, 100) / 100 : 0);
+  const feeRate = Math.min(1, pct(input.marketplaceFeePct) + pct(input.paymentFeePct));
+  const landed = toCents(input.unitPrice) * quantity + toCents(input.shipping) + toCents(input.packaging) + toCents(input.customs);
+  const investment = landed + toCents(input.advertising) + toCents(input.other);
+  const revenue = toCents(input.sellingPrice) * quantity;
+  const fees = Math.round(revenue * feeRate);
+  const profit = revenue - investment - fees;
+  const netPerUnit = toCents(input.sellingPrice) * (1 - feeRate);
+  return {
+    landedCost: landed / 100,
+    landedCostPerUnit: quantity > 0 ? Math.round(landed / quantity) / 100 : null,
+    totalInvestment: investment / 100,
+    unitCost: quantity > 0 ? Math.round(investment / quantity) / 100 : null,
+    revenue: revenue / 100,
+    fees: fees / 100,
+    profit: profit / 100,
+    margin: revenue > 0 ? profit / revenue : null,
+    roi: investment > 0 ? profit / investment : null,
+    breakEvenUnits: netPerUnit > 0 ? Math.ceil(investment / netPerUnit - 1e-9) : null,
+  };
+}
