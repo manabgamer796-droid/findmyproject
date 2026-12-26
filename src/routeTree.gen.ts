@@ -10,12 +10,54 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CalculatorRouteImport } from './routes/calculator'
+import { Route as CompareRouteImport } from './routes/compare'
+import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as SuppliersRouteImport } from './routes/suppliers'
+import { Route as WinningProductsRouteImport } from './routes/winning-products'
+import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculatorRoute = CalculatorRouteImport.update({
+  id: '/calculator',
+  path: '/calculator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationsRoute = IntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuppliersRoute = SuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WinningProductsRoute = WinningProductsRouteImport.update({
+  id: '/winning-products',
+  path: '/winning-products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WishlistRoute = WishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductIdRoute = ProductIdRouteImport.update({
@@ -31,30 +73,89 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calculator': typeof CalculatorRoute
+  '/compare': typeof CompareRoute
+  '/integrations': typeof IntegrationsRoute
+  '/search': typeof SearchRoute
+  '/suppliers': typeof SuppliersRoute
+  '/winning-products': typeof WinningProductsRoute
+  '/wishlist': typeof WishlistRoute
   '/product/$id': typeof ProductIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calculator': typeof CalculatorRoute
+  '/compare': typeof CompareRoute
+  '/integrations': typeof IntegrationsRoute
+  '/search': typeof SearchRoute
+  '/suppliers': typeof SuppliersRoute
+  '/winning-products': typeof WinningProductsRoute
+  '/wishlist': typeof WishlistRoute
   '/product/$id': typeof ProductIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calculator': typeof CalculatorRoute
+  '/compare': typeof CompareRoute
+  '/integrations': typeof IntegrationsRoute
+  '/search': typeof SearchRoute
+  '/suppliers': typeof SuppliersRoute
+  '/winning-products': typeof WinningProductsRoute
+  '/wishlist': typeof WishlistRoute
   '/product/$id': typeof ProductIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/product/$id' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/calculator'
+    | '/compare'
+    | '/integrations'
+    | '/search'
+    | '/suppliers'
+    | '/winning-products'
+    | '/wishlist'
+    | '/product/$id'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/product/$id' | '/api/auth/$'
-  id: '__root__' | '/' | '/product/$id' | '/api/auth/$'
+  to:
+    | '/'
+    | '/calculator'
+    | '/compare'
+    | '/integrations'
+    | '/search'
+    | '/suppliers'
+    | '/winning-products'
+    | '/wishlist'
+    | '/product/$id'
+    | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/calculator'
+    | '/compare'
+    | '/integrations'
+    | '/search'
+    | '/suppliers'
+    | '/winning-products'
+    | '/wishlist'
+    | '/product/$id'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalculatorRoute: typeof CalculatorRoute
+  CompareRoute: typeof CompareRoute
+  IntegrationsRoute: typeof IntegrationsRoute
+  SearchRoute: typeof SearchRoute
+  SuppliersRoute: typeof SuppliersRoute
+  WinningProductsRoute: typeof WinningProductsRoute
+  WishlistRoute: typeof WishlistRoute
   ProductIdRoute: typeof ProductIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -66,6 +167,55 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculator': {
+      id: '/calculator'
+      path: '/calculator'
+      fullPath: '/calculator'
+      preLoaderRoute: typeof CalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integrations': {
+      id: '/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suppliers': {
+      id: '/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof SuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/winning-products': {
+      id: '/winning-products'
+      path: '/winning-products'
+      fullPath: '/winning-products'
+      preLoaderRoute: typeof WinningProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wishlist': {
+      id: '/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/product/$id': {
@@ -87,6 +237,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalculatorRoute: CalculatorRoute,
+  CompareRoute: CompareRoute,
+  IntegrationsRoute: IntegrationsRoute,
+  SearchRoute: SearchRoute,
+  SuppliersRoute: SuppliersRoute,
+  WinningProductsRoute: WinningProductsRoute,
+  WishlistRoute: WishlistRoute,
   ProductIdRoute: ProductIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

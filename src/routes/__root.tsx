@@ -14,7 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "sonner";
 import { CurrencyProvider } from "@/hooks/use-currency";
-import { DemoBadge } from "@/components/app/bits";
+import { Intro } from "@/components/app/intro";
+import { Shell } from "@/components/app/shell";
 
 function NotFoundComponent() {
   return (
@@ -98,7 +99,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -128,19 +132,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CurrencyProvider>
-        <div className="min-h-screen bg-background text-foreground">
-          <header className="sticky top-0 z-40 bg-sidebar text-sidebar-foreground">
-            <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
-              <Link to="/" className="font-display text-lg font-bold text-sidebar-primary-foreground">
-                FindMyProduct
-              </Link>
-              <DemoBadge />
-            </div>
-          </header>
-          <main className="mx-auto max-w-7xl px-4 py-6">
-            <Outlet />
-          </main>
-        </div>
+        <Shell>
+          <Outlet />
+        </Shell>
+        <Intro />
         <Toaster position="top-center" />
       </CurrencyProvider>
     </QueryClientProvider>

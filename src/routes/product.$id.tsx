@@ -1,9 +1,11 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 
 import { DemoBadge, Panel, Stars } from "@/components/app/bits";
+import { ProductGrid, useCompare, useWishlist } from "@/components/app/product-card";
+import { Button } from "@/components/ui/button";
 import { useCurrency } from "@/hooks/use-currency";
-import { getProduct, getRetailer, listingsFor, priceHistory, totalCost } from "@/lib/catalog/data";
-import { availabilityLabel } from "@/lib/format";
+import { alternativesFor, getProduct, getRetailer, listingsFor, priceHistory, reviewSummary, totalCost } from "@/lib/catalog/data";
+import { availabilityLabel, formatPercent } from "@/lib/format";
 import { assessBuyTiming, assessDeal } from "@/lib/intel/price";
 import { seo } from "@/lib/seo";
 
@@ -28,7 +30,11 @@ function ProductPage() {
   const { id } = Route.useParams();
   const { money } = useCurrency();
   const product = getProduct(id);
+  const wishlist = useWishlist();
+  const compare = useCompare();
   if (!product) return null;
+  const reviews = reviewSummary(id);
+  const alternatives = alternativesFor(id);
   const offers = listingsFor(id);
   const best = offers[0];
   const history = priceHistory(id);
@@ -37,7 +43,7 @@ function ProductPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/" className="text-sm text-primary">← Back to shop</Link>
+      <Link to="/search" className="text-sm text-primary">← Back to products</Link>
       <div className="grid gap-5 md:grid-cols-2">
         <div className="overflow-hidden rounded-xl border bg-muted">
           <img src={product.image} alt={product.name} width={800} height={800} className="aspect-square w-full object-cover" />
@@ -53,6 +59,10 @@ function ProductPage() {
             <p className="mt-3 text-sm text-muted-foreground">{product.description}</p>
           </div>
           {best && <p className="font-display text-3xl font-bold">{money(best.price)}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button aria-pressed={wishlist.has(id)} onClick={() => wishlist.toggle(id)}>{wishlist.has(id) ? "Saved to wishlist" : "Save to wishlist"}</Button>
+            <Button variant="outline" aria-pressed={compare.has(id)} onClick={() => compare.toggle(id)}>{compare.has(id) ? "Added to compare" : "Compare"}</Button>
+          </div>
           {deal && <Panel title="Is this a real deal?"><p className="text-sm text-muted-foreground">{deal.explanation}</p></Panel>}
           {timing && <Panel title="Best time to buy"><p className="text-sm text-muted-foreground">{timing.explanation}</p></Panel>}
           <Panel title="Specifications">
@@ -88,6 +98,36 @@ function ProductPage() {
           ))}
         </ul>
       </Panel>
+      {reviews && (
+        <Panel title="What reviews say" aside={<DemoBadge />}>
+          <p className="text-sm text-muted-foreground">{reviews.summary}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Based on a sample of {reviews.sampleSize} of {reviews.totalReviews} reviews.</p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-success">Often praised</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {reviews.positives.map((t) => (
+                  <li key={t.label}>{t.label} <span className="text-muted-foreground">({formatPercent(t.share)})</span></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-warning">Often criticised</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {reviews.negatives.map((t) => (
+                  <li key={t.label}>{t.label} <span className="text-muted-foreground">({formatPercent(t.share)})</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Panel>
+      )}
+      {alternatives.length > 0 && (
+        <section aria-labelledby="alt-heading">
+          <h2 id="alt-heading" className="mb-3 font-display text-lg font-semibold">Alternatives</h2>
+          <ProductGrid products={alternatives} />
+        </section>
+      )}
     </div>
   );
 }
